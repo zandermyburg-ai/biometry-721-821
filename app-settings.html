@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noai, noimageai">
+<title>App Settings · Biometry 721/821</title>
+<script src="assets/gate-config.js"></script>
+<script src="assets/gate.js"></script>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:1.2rem 1rem 5rem;color:#222}
+h1{font-size:1.5rem;margin:.2rem 0 1rem}h2{font-size:1.1rem;margin:1.6rem 0 .4rem}
+.card{border:1px solid #ddd;border-radius:8px;padding:1rem;margin:.6rem 0}
+button{font:inherit;padding:.45rem .9rem;border:1px solid #1f2d3d;border-radius:6px;background:#fff;cursor:pointer}
+button.armed{background:#b00;color:#fff;border-color:#b00}
+input[type=email]{font:inherit;padding:.4rem;width:min(22rem,100%);border:1px solid #bbb;border-radius:6px}
+.ok{color:#176b2c;margin-left:.5rem}.muted{color:#666;font-size:.9rem}
+a{color:#1a5fb4;text-decoration:underline}
+footer{margin-top:2rem;color:#666;font-size:.85rem}
+</style>
+</head>
+<body>
+<p><a href="index.html">Back to the course</a></p>
+<h1>App Settings</h1>
+
+<h2>Password screen</h2>
+<div class="card">
+  <div>Status: <strong id="gStatus"></strong></div>
+  <p class="muted">The course password is sent to students separately. Only a scrambled (hashed) form of it is stored in the app.</p>
+  <p><button id="gPublic" type="button"></button></p>
+  <p class="muted">This sends a request, labelled for this app, to Zander's <a href="https://github.com/zandermyburg-ai/app-feedback/issues" target="_blank" rel="noopener">GitHub feedback list</a>. Claude then republishes the app without the password screen (or with it again).</p>
+  <p><button id="gToggle" type="button"></button></p>
+  <p class="muted">Faster, for Zander only: this opens the switch file in GitHub's editor. Change <code>true</code> to <code>false</code> (or back) and press Commit changes. The site updates itself in about a minute.</p>
+  <p><button id="gLock" type="button">Lock this device again</button><span id="gLockOk" class="ok"></span></p>
+  <p class="muted">Asks for the password again on this device. Press once to arm, again to confirm.</p>
+</div>
+
+<h2>Project folder</h2>
+<div class="card">
+  <div><a href="https://drive.google.com/drive/folders/1wckDmlo0xvW9tp24h3s-YQ1htSWLFOhW" target="_blank" rel="noopener">Google Drive: Claude Projects &gt; Biometry course</a></div>
+  <p class="muted">Feedback and requests for this app are filed for this project. Only Zander can change it.</p>
+</div>
+
+<h2>Where requests go</h2>
+<div class="card">
+  <label>Email fallback for the Feedback and requests bar<br>
+  <input id="fMail" type="email"></label><span id="fMailOk" class="ok"></span>
+  <p class="muted">Requests open as an issue on <a href="https://github.com/zandermyburg-ai/app-feedback/issues" target="_blank" rel="noopener">GitHub</a>. This address is used when GitHub is not available.</p>
+</div>
+
+<footer>Zander's Biometry 721/821 · V1.1 · 2026 12 11</footer>
+<script>
+(function(){
+  var on = !(window.BIOMETRY_GATE && window.BIOMETRY_GATE.enabled === false);
+  var edit = "https://github.com/zandermyburg-ai/biometry-721-821/edit/main/assets/gate-config.js";
+  document.getElementById("gStatus").textContent = on ? "On for everyone" : "Off for everyone";
+  var t = document.getElementById("gToggle");
+  t.textContent = on ? "Switch it off myself in GitHub" : "Switch it on myself in GitHub";
+  var pb = document.getElementById("gPublic");
+  pb.textContent = on ? "Make this app public (remove the password)" : "Put the password back";
+  pb.onclick = function(){
+    var title = "[biometry-721-821] " + (on ? "Make the app public: remove the password screen" : "Put the password screen back");
+    var body = "App: Zander's Biometry 721/821\nVersion: V1.1\nTab: App Settings\nType: Change this tab\nRequest: " +
+      (on ? "Remove the in-app password screen for everyone (set enabled to false in assets/gate-config.js) and republish." :
+            "Switch the in-app password screen back on for everyone and republish.") +
+      "\nDate: " + new Date().toISOString().slice(0,10) +
+      "\nProject folder: Claude Projects > Biometry course (https://drive.google.com/drive/folders/1wckDmlo0xvW9tp24h3s-YQ1htSWLFOhW)";
+    var u = "https://github.com/zandermyburg-ai/app-feedback/issues/new?title=" + encodeURIComponent(title) +
+      "&body=" + encodeURIComponent(body) + "&labels=" + encodeURIComponent("biometry-721-821,make-public");
+    window.open(u, "_blank", "noopener");
+  };
+  t.onclick = function(){ window.open(edit, "_blank", "noopener"); };
+  var l = document.getElementById("gLock"), armed = false;
+  l.onclick = function(){
+    if (!armed) { armed = true; l.classList.add("armed"); l.textContent = "Press again to lock"; return; }
+    try { localStorage.removeItem("biometryUnlock"); } catch(e) {}
+    armed = false; l.classList.remove("armed"); l.textContent = "Lock this device again";
+    document.getElementById("gLockOk").textContent = "Saved. The password is asked on the next page.";
+  };
+  var m = document.getElementById("fMail"), MK = "biometryFeedbackMail";
+  try { m.value = localStorage.getItem(MK) || "zandermyburg@sun.ac.za"; } catch(e) { m.value = "zandermyburg@sun.ac.za"; }
+  m.onchange = function(){ try { localStorage.setItem(MK, m.value.trim()); document.getElementById("fMailOk").textContent = "Saved"; } catch(e) {} };
+})();
+</script>
+<script src="assets/feedback.js"></script>
+</body>
+</html>

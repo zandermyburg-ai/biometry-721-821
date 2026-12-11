@@ -2,6 +2,7 @@
 (function () {
   var HASH = "915a274875d0fa6c515c62cf461be8bf5086942f361d848c711f6adac6bb65c8", SALT = "biometry-721-821:", KEY = "biometryUnlock";
   var root = document.documentElement;
+  if (window.BIOMETRY_GATE && window.BIOMETRY_GATE.enabled === false) return;
   try { if (localStorage.getItem(KEY) === HASH) return; } catch (e) {}
   root.classList.add("pwLocked");
   var st = document.createElement("style");
