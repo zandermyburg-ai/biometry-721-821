@@ -1,4 +1,4 @@
-/* Zander's Biometry 721/821: in-app password screen. Only a salted SHA-256 hash is stored here. */
+/* Nanette Christie's Biometry 721/821: in-app password screen. Only a salted SHA-256 hash is stored here. */
 (function () {
   var HASH = "915a274875d0fa6c515c62cf461be8bf5086942f361d848c711f6adac6bb65c8", SALT = "biometry-721-821:", KEY = "biometryUnlock";
   var root = document.documentElement;
@@ -21,9 +21,9 @@
   function mount() {
     var g = document.createElement("div");
     g.id = "pwGate";
-    g.innerHTML = '<form class="in"><h2 style="margin:0 0 .3rem">Biometry 721/821</h2><div>Enter the course password you were sent.</div>' +
+    g.innerHTML = '<form class="in"><h2 style="margin:0 0 .3rem">Nanette Christie&#39;s Biometry 721/821</h2><div>Enter the course password you were sent.</div>' +
       '<input id="pwIn" type="password" autocomplete="current-password" aria-label="Course password"><button type="submit">Open</button><div id="pwErr"></div>' +
-      '<div style="font-size:.8rem;color:#666;margin-top:.8rem">V1.1 · Prof Zander Myburg, Stellenbosch University</div></form>';
+      '<div style="font-size:.8rem;color:#666;margin-top:.8rem">Dr Nanette Christie and Prof Zander Myburg, Stellenbosch University</div></form>';
     document.body.appendChild(g);
     var inp = g.querySelector("#pwIn"); inp.focus();
     g.querySelector("form").addEventListener("submit", function (e) {
