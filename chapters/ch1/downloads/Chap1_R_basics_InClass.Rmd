@@ -1,0 +1,192 @@
+---
+title: "Basics"
+author: "Cecile Bester"
+date: "2024-05-23"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Create/assign objects
+objects can be viewed by typing the object name
+
+```{r}
+A <- 9
+B <- 13
+A
+B
+```
+
+Any object can be changed 
+
+```{r}
+A <-10
+A
+```
+
+We can perform calculations with the objects based on their assigned values
+
+```{r}
+A + B 
+```
+
+We can assign an array of values. An object does not have to be a single value
+
+```{r}
+C <- c(11,19,20,15)
+D <- c(101,108,111,116)
+
+```
+
+Creating a matrix
+number of rows are given by the argument nrow
+
+```{r}
+G <- matrix(c(2,3,4,5),nrow=2,byrow=T)
+G 
+```
+
+We can confert the data type 
+Example conferting a matrix to a data frame 
+
+```{r}
+H <- as.data.frame(G)
+
+```
+
+Adding a new column called V3 to H
+The $ sign is used to refer to a column. 
+
+```{r}
+H$V3 <- c(6,7)
+H
+```
+
+Creating a list (use the list function)
+Lists can contain different data types
+
+```{r}
+I <- list(A=A,C=C,G=G,H=H)
+```
+
+Subsetting or selecting spesific data in an object 
+vector
+
+```{r}
+C[1] #element number
+C[[1]]
+```
+
+matrix
+
+```{r}
+G[1,2] #[row number, column number]
+G[[1]]
+```
+
+data.frame
+
+```{r}
+H[1,1] #[row number, column number]
+H$V1 #first column
+H[[1]] #first column
+```
+
+add column to H
+
+```{r}
+H$V4 <- c(6,7)
+```
+
+change names of H
+
+```{r}
+names(H) <- c("One","Two2","Three_3","Four.4")
+```
+
+Performing the calculations (naming conventions)
+
+```{r}
+first.calc <- C+D
+
+```
+
+```{r}
+second_calc <- sum(first.calc)
+
+```
+
+```{r}
+thirdCalc <- second_calc + A + B
+
+```
+
+Plotting objects C and D
+
+```{r}
+?plot #? Calls the help file
+
+```
+
+```{r}
+plot(x=C,y=D)
+
+```
+
+```{r}
+plot(C,D,main="C versus D",type="b",col="blue")
+
+```
+
+remove object (use with caution)
+
+```{r}
+rm(A)
+
+```
+
+operators
+
+```{r}
+first.calc%/%4 #(Integer Division, %/%, which returns the integer quotient of two numbers)
+first.calc/4
+```
+
+Testing is something is true for all values in an object
+
+```{r}
+H>=5
+```
+
+In R we use double = for equals to
+
+```{r}
+C==11
+```
+
+! refers to the oposite of the argument, therefore != is not euqals to.
+
+```{r}
+C!=11
+```
+
+| will return true if either argument is true (OR)
+
+```{r}
+G>=3 | G<3
+
+```
+
+Will return true if both arguments are true (AND)
+
+```{r}
+G>=3 & G<3
+
+```
+
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

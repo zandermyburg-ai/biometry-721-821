@@ -1,0 +1,47 @@
+---
+title: "Module 0 practice: lesion length"
+author: "Your name"
+output: html_document
+---
+
+This file practises the R Markdown workflow. Save it, with `lesion_length.txt`, in your `Module0` RStudio project folder.
+
+1. Run each chunk with the green arrow (or Ctrl+Shift+Enter) and look at the output under it.
+2. Complete the two empty chunks.
+3. Press **Knit** to make an HTML report.
+
+## Read and check the data
+
+```{r}
+lesion <- read.table("lesion_length.txt", header = TRUE)
+str(lesion)
+```
+
+## Percentage live stem
+
+```{r}
+lesion$live_stem <- (1 - lesion$lesion / lesion$stem) * 100
+summary(lesion$live_stem)
+```
+
+## Your turn 1: mean percentage live stem per species and treatment
+
+```{r}
+# your code here (hint: tapply with a list of two columns)
+
+```
+
+## A graph
+
+```{r}
+boxplot(live_stem ~ treatment, data = lesion, ylab = "Live stem (%)")
+```
+
+## Your turn 2: boxplot of live stem per days post inoculation, inoculated stems only
+
+```{r}
+# your code here (hint: first select the rows where treatment is "Inoc")
+
+```
+
+Write one sentence on what the graph shows:

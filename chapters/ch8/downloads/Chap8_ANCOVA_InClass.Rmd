@@ -1,0 +1,164 @@
+---
+title: "ANCOVA"
+author: "Cecile Bester"
+date: "2025-05-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Required packages
+
+```{r}
+library(RcmdrMisc)
+library(ggplot2)
+```
+
+Multiple comparisons of adjusted (least-squares) means use the **emmeans** package. (Earlier versions pasted ~2,900 lines of the old lsmeans package and a `LSmultcomp()` wrapper here; `emmeans` replaces both.)
+
+```{r}
+library(emmeans)
+library(car)   # Anova(type = "III")
+```
+
+### ANCOVA 
+
+## Completely Randomised design 
+
+Import data 
+
+```{r}
+chap8data1 <- read.csv("chap8data1.csv")
+chap8data1$Treatment <- as.factor(chap8data1$Treatment)
+```
+
+fit model
+
+```{r}
+chap8data1.model1 <- lm(Y ~ X + Treatment, data=chap8data1)
+summary(chap8data1.model1)
+anova(chap8data1.model1)   # sequential (Type I): Treatment adjusted for X, but X not adjusted for Treatment
+```
+
+`anova()` gives sequential (Type I) sums of squares, so the result depends on the order of terms. For ANCOVA we want each term adjusted for the other (Type III). Type III needs sum-to-zero contrasts:
+
+```{r}
+options(contrasts = c("contr.sum", "contr.poly"))
+chap8data1.model1b <- lm(Y ~ X + Treatment, data=chap8data1)
+Anova(chap8data1.model1b, type = "III")
+options(contrasts = c("contr.treatment", "contr.poly"))  # restore R's default
+
+```
+
+Assessing assumptions
+Visually
+
+```{r}
+par(mfrow=c(2,2))
+plot(chap8data1.model1)
+
+```
+
+Assess normality
+
+```{r}
+shapiro.test(chap8data1.model1$residuals)
+```
+
+Assess homoscedasticity
+
+```{r}
+bartlett.test(Y ~ Treatment, data=chap8data1)
+```
+
+Testing the common slope assumption
+
+```{r}
+chap8data1.model2 <- lm(Y ~ X + Treatment +X:Treatment, data=chap8data1)
+anova(chap8data1.model2)
+```
+
+## Example 2
+
+Import data 
+
+```{r}
+chap8data2 <- read.csv("chap8data2.csv")
+chap8data2$Treatment <- as.factor(chap8data2$Treatment)
+```
+
+fit model
+
+```{r}
+chap8data2.model1 <- lm(Y ~ X + Treatment, data=chap8data2)
+anova(chap8data2.model1)
+```
+
+Assess normality
+
+```{r}
+shapiro.test(chap8data2.model1$residuals)
+```
+
+Assess homoscedasticity
+
+```{r}
+bartlett.test(Y ~ Treatment, data=chap8data2)
+```
+
+Testing the common slope assumption
+
+```{r}
+chap8data2.model2 <- lm(Y ~ X + Treatment +X:Treatment, data=chap8data2)
+anova(chap8data2.model2)
+```
+
+Visualise the common slope
+
+```{r}
+chap8data2_plot <- ggplot(data=chap8data2,aes(y=Y,x=X,color=Treatment)) 
+chap8data2_plot + geom_point(size=2) + geom_smooth(method=lm,se=F)
+```
+
+Multiple comparisons
+
+```{r}
+emmeans(chap8data2.model1, pairwise ~ Treatment)   # means adjusted to the average X
+
+# emmeans needs Treatment to be a factor (done at import). Why would we have to do this even if Treatment is not represented by a numerical value?
+```
+
+### Randomised Block Design 
+
+Example 3
+
+Import data 
+
+```{r}
+chap8data3 <- read.csv("chap8data3.csv")
+```
+
+```{r}
+chap8data3$Block <- as.factor(chap8data3$Block)
+chap8data3$Variety <- as.factor(chap8data3$Variety)
+```
+
+fit model
+
+```{r}
+chap8data3.model1 <- lm(Y ~ Block + X + Variety, data=chap8data3)
+anova(chap8data3.model1)
+```
+
+Multiple Comparisons 
+
+```{r}
+emmeans(chap8data3.model1, pairwise ~ Variety)
+
+```
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

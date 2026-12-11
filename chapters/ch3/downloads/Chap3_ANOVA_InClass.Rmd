@@ -1,0 +1,158 @@
+---
+title: "ANOVA"
+author: "Cecile Bester"
+date: "2025-04-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Loading required packages (remember to install them first if they are not yet installed)
+
+```{r}
+library(RcmdrMisc)
+library(ggplot2)
+library(car)      # Anova(), leveneTest()
+library(emmeans)  # multiple comparisons for lm models
+library(multcomp) # cld() letter displays
+```
+
+### Completely randomised design 
+
+## Import data 
+
+What does the header=T argument mean? When would you change it to header=F?) 
+
+```{r}
+# setwd() removed: open the .Rproj / set the working directory to the folder with the data instead
+chap3data1 <- read.csv(("chap3data1.csv"),header=T)
+```
+
+Setting categorical variables given by numbers to factors 
+
+```{r}
+chap3data1$Oil_type <- as.factor(chap3data1$Oil_type) 
+```
+
+Performing a general linear model (ANOVA) using the aov function 
+
+```{r}
+chap3data1.model1 <- aov(Fat_absorbed~Oil_type,data=chap3data1) #The aov function creates the model 
+
+summary(chap3data1.model1) #We can view the model using the summary function
+```
+
+## Test Assumptions
+
+Testing for normality 
+
+```{r}
+par(mfrow=c(2,2)) #This changes the grid of the Plots panel, allowing us the view 2x2 plots at the same time 
+
+plot(chap3data1.model1) #Plot the general linear model 
+chap3data1$residuals <- chap3data1.model1$residuals #create a new variable in the dataset, containing the residuals obtained from the general linear model 
+shapiro.test(chap3data1$residuals) #Perform the shapior test for normality on the residuals 
+```
+
+Test for constant variance among groups (Levene's test can also be used)
+
+```{r}
+bartlett.test(Fat_absorbed ~ Oil_type, data=chap3data1)
+leveneTest(Fat_absorbed ~ Oil_type, data=chap3data1)
+```
+
+Multiple comparisons with Tukey 
+This can only be done if there was a significant result in the anova 
+
+```{r}
+TukeyHSD(chap3data1.model1,which="Oil_type")
+plot(TukeyHSD(chap3data1.model1,which="Oil_type"))
+```
+
+Other general form for model building using lm and Anova functions
+
+When working with more complex experimental designs, the aov function cannot be used. 
+
+```{r}
+chap3data1.model2 <- lm(Fat_absorbed ~ Oil_type, data=chap3data1)
+summary(chap3data1.model2)
+Anova(chap3data1.model2, type="II")
+```
+
+### Randomised Block design 
+
+Import data 
+
+```{r}
+chap3data2 <- read.csv(("chap3data2.csv"),header=T)
+chap3data2$Treatment <- as.factor(chap3data2$Treatment)
+chap3data2$Block <- as.factor(chap3data2$Block)
+```
+
+```{r}
+chap3data2.model1 <- lm(Yield ~ Block + Treatment, data=chap3data2)
+summary(chap3data2.model1)
+Anova(chap3data2.model1, type="II")
+#OR
+anova(chap3data2.model1)
+```
+
+## Assumptions
+
+The assumptions is tested in the same manner as the completely randomised design 
+
+Normality 
+
+```{r}
+shapiro.test(chap3data2.model1$residuals)
+```
+
+Homoscedasticity 
+
+```{r}
+bartlett.test(Yield ~ Treatment, data=chap3data2)
+```
+
+Multiple comparisons (Tukey) for the randomised block design. `TukeyHSD()` only works on `aov` objects; `emmeans` works on any `lm`.
+
+```{r}
+chap3data2.emm <- emmeans(chap3data2.model1, pairwise ~ Treatment, adjust = "tukey")
+chap3data2.emm
+cld(chap3data2.emm$emmeans, Letters = letters)
+```
+
+### Latin square design
+
+Import data and change categorical varibles to factors 
+
+```{r}
+chap3data3 <- read.csv(("chap3data3.csv"),header=T, strip.white=TRUE)
+chap3data3$Treatment <- as.factor(chap3data3$Treatment)
+chap3data3$Column <- as.factor(chap3data3$Column)
+chap3data3$Row <- as.factor(chap3data3$Row)
+```
+
+```{r}
+
+chap3data3.model1 <- lm(Yield ~ Row + Column + Treatment, data=chap3data3)
+summary(chap3data3.model1)
+Anova(chap3data3.model1, type="II")
+
+```
+
+## Assumptions 
+
+The assumptions can be tested using the same method applied to the Completely Randomised and Randomised Block designs.
+
+```{r}
+shapiro.test(chap3data3.model1$residuals)
+bartlett.test(Yield ~ Treatment, data=chap3data3)
+emmeans(chap3data3.model1, pairwise ~ Treatment, adjust = "tukey")
+```
+
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

@@ -1,0 +1,250 @@
+---
+title: "MLR"
+author: "Cecile Bester"
+date: "2025-05-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Required packages
+
+```{r}
+library(RcmdrMisc)
+library(ggplot2)
+library(car)
+library(MASS)
+```
+
+Create the allSubsets() function (it calls mallows.cp(), defined in the next chunk; run both before using it)
+
+```{r}
+allSubsets <- function(data, y.name = "Y",
+                       perf.measure = c("adj.r.squared", "r.squared", "AIC", "perc.error", "mallows.cp")) {
+  perf.measure <- match.arg(perf.measure)
+  Cols <- setdiff(names(data), y.name)
+  n <- length(Cols)
+  id <- unlist(lapply(1:n, function(i) combn(1:n, i, simplify = FALSE)), recursive = FALSE)
+  Formulas <- sapply(id, function(i) paste(y.name, "~", paste(Cols[i], collapse = "+")))
+  res <- data.frame(Model = Formulas, p = sapply(id, length) + 1,
+                    adj.r.squared = NA_real_, r.squared = NA_real_, AIC = NA_real_,
+                    perc.error = NA_real_, mallows.cp = NA_real_)
+  for (i in seq_along(Formulas)) {
+    fit <- lm(as.formula(Formulas[i]), data = data)
+    s <- summary(fit)
+    res$adj.r.squared[i] <- s$adj.r.squared
+    res$r.squared[i]     <- s$r.squared
+    res$AIC[i]           <- AIC(fit)
+    res$perc.error[i]    <- s$sigma / mean(data[, y.name])
+    res$mallows.cp[i]    <- mallows.cp(data = data, model = fit, y.name = y.name)
+  }
+  # R2 measures: larger is better. AIC and error: smaller is better.
+  # Mallows' Cp: smaller is better; a good model has Cp <= p (compare with column p).
+  key <- switch(perf.measure,
+                adj.r.squared = -res$adj.r.squared, r.squared = -res$r.squared,
+                AIC = res$AIC, perc.error = res$perc.error,
+                mallows.cp = res$mallows.cp)
+  res <- res[order(key), ]
+  rownames(res) <- NULL
+  res
+}
+```
+
+Create a function to calculating the Mallow's Cp statistic 
+
+```{r}
+mallows.cp <- function(data,model,y.name)
+{
+  
+  n <- nrow(data)
+  p <- length(model$coefficients)
+  
+  mean.sq.error <- summary(lm(as.formula(paste(y.name,"~.")),data=data))$sigma^2
+  
+  sse <- summary(model)$sigma^2*summary(model)$df[2]
+  
+  cp <- sse/mean.sq.error-(n-2*p)
+  cp
+}
+
+```
+
+Create the Influence.cutoffs function 
+
+```{r}
+influence.cutoffs <- function(model){
+  p <- length(model$coefficients)
+  n <- length(model$residuals)
+  
+  DFBETAS <- 2/(n^0.5)
+  DFFITS <- 2*(p/n)^0.5
+  COVRATIO.lwr <- 1-3*p/n
+  COVRATIO.upr <- 1+3*p/n
+  cook.D <- 4/n
+  HATDIAG <- 2*p/n
+  
+  list(DFBETAS=DFBETAS,DFFITS=DFFITS,COVRATIO.lwr=COVRATIO.lwr,COVRATIO.upr=COVRATIO.upr,cook.D=cook.D,HATDIAG=HATDIAG)
+}
+
+```
+
+### Polynomial regression 
+
+## Example 1
+
+Import data 
+
+```{r}
+chap7data1 <- read.csv("chap7data1.csv") 
+#Why is additive a numerical variable and not a categorical variable? 
+```
+
+base plotting
+
+```{r}
+with(chap7data1,base::plot(Additive,Consumption,col='blue',xlab='Additive',main='Observed data'))
+```
+
+Using ggplot system
+
+```{r}
+chap7data1.plot1 <- ggplot(data=chap7data1,aes(y=Consumption,x=Additive)) 
+chap7data1.plot1 + geom_point(size=2) + geom_smooth(method=lm,se=F,formula=y~poly(x,2,raw=T)) + ggtitle("Fuel consumption vs Additive")
+```
+
+Fit possible models
+
+```{r}
+chap7data1.model1 <- lm(Consumption ~ Additive, data=chap7data1)
+chap7data1.model2 <- lm(Consumption ~ Additive + I(Additive^2), data=chap7data1)
+chap7data1.model3 <- lm(Consumption ~ Additive +I(Additive^2)+ I(Additive^3), data=chap7data1)
+chap7data1.model4 <- lm(Consumption ~ Additive +I(Additive^2)+ I(Additive^3)+ I(Additive^4), data=chap7data1)
+print("Model 1")
+summary(chap7data1.model1)
+print("Model 2")
+summary(chap7data1.model2)
+print("Model 3")
+summary(chap7data1.model3)
+print("Model 4")
+summary(chap7data1.model4)
+```
+
+Check normality
+
+```{r}
+shapiro.test(chap7data1.model1$residuals)
+shapiro.test(chap7data1.model2$residuals)
+shapiro.test(chap7data1.model3$residuals)
+```
+
+check homoscedasticity
+
+```{r}
+plot(y=chap7data1.model1$residuals,x=chap7data1$Additive,main="Residuals vs X",ylab="residuals",xlab="X")
+plot(y=chap7data1.model2$residuals,x=chap7data1$Additive,main="Residuals vs X",ylab="residuals",xlab="X")
+plot(y=chap7data1.model3$residuals,x=chap7data1$Additive,main="Residuals vs X",ylab="residuals",xlab="X")
+```
+
+Influential values
+
+```{r}
+rstudent(chap7data1.model3)
+influence.measures(chap7data1.model3)
+influence.cutoffs(chap7data1.model3)
+```
+
+### Multiple Linear Regression 
+
+## Example 2
+
+Import data 
+
+```{r}
+chap7data2 <- read.csv("chap7data2.csv") 
+```
+
+Scatterplot 
+
+```{r}
+base::plot(chap7data2)
+```
+
+Fit multiple linear regression 
+
+```{r}
+chap7data2.model1 <- lm(Detox~.,data=chap7data2)
+summary(chap7data2.model1)
+```
+
+Variable selection 
+
+```{r}
+stepwise(chap7data2.model1, direction='backward/forward', criterion='AIC')
+allSubsets(chap7data2,y.name="Detox",perf.measure="mallows.cp")
+```
+
+## Example 3
+
+Import data 
+
+```{r}
+chap7data3 <- read.csv("chap7data3.csv") 
+```
+
+Scatter plot 
+
+```{r}
+base::plot(chap7data3)
+```
+
+Fit multiple linear regression module 
+
+```{r}
+chap7data3.model1 <- lm(Y~.,data=chap7data3)
+#chap7data3.model1 <- lm(Y~X1+X2+X3+X4,data=chap7data3)
+summary(chap7data3.model1)
+```
+
+Variable selection 
+
+```{r}
+vif(chap7data3.model1)
+
+stepwise(chap7data3.model1, direction='backward', criterion='AIC')
+stepwise(chap7data3.model1, direction='forward', criterion='AIC')
+stepwise(chap7data3.model1, direction='backward/forward', criterion='AIC')
+
+allSubsets(chap7data3,y.name="Y",perf.measure="adj.r.squared")
+```
+
+Fit multiple linear regression with only selected variables 
+
+```{r}
+chap7data3.model2 <- lm(Y ~ X1 + X2 + X4,data=chap7data3)
+summary(chap7data3.model2)
+vif(chap7data3.model2)
+```
+
+```{r}
+chap7data3.model3 <- lm(Y ~ X1 + X2,data=chap7data3)
+summary(chap7data3.model3)
+vif(chap7data3.model3)
+```
+
+Assess normality
+
+```{r}
+shapiro.test(chap7data3.model3$residuals)
+```
+
+Assess homoscedasticity
+
+```{r}
+plot(y=chap7data3.model3$residuals,x=chap7data3.model3$fitted.values,main="Residuals vs Yhat",ylab="residuals",xlab="Yhat")
+```
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

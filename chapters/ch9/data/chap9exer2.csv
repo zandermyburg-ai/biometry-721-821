@@ -1,0 +1,99 @@
+ID,Treat,Time,Condition
+1,0,Initial,6
+5,0,Initial,9
+6,0,Initial,7
+9,0,Initial,6
+11,0,Initial,6
+15,0,Initial,6
+21,0,Initial,6
+26,0,Initial,6
+31,0,Initial,6
+35,0,Initial,6
+39,0,Initial,7
+41,0,Initial,6
+45,0,Initial,8
+2,0,Initial,7
+12,1,Initial,6
+14,1,Initial,4
+16,1,Initial,6
+22,1,Initial,6
+24,1,Initial,12
+34,1,Initial,5
+37,1,Initial,6
+42,1,Initial,8
+44,1,Initial,5
+50,1,Initial,6
+58,1,Initial,7
+1,0,Week 2,6
+5,0,Week 2,6
+6,0,Week 2,9
+9,0,Week 2,7
+11,0,Week 2,7
+15,0,Week 2,6
+21,0,Week 2,11
+26,0,Week 2,11
+31,0,Week 2,9
+35,0,Week 2,4
+39,0,Week 2,8
+41,0,Week 2,6
+45,0,Week 2,8
+2,0,Week 2,16
+12,1,Week 2,10
+14,1,Week 2,6
+16,1,Week 2,11
+22,1,Week 2,7
+24,1,Week 2,11
+34,1,Week 2,7
+37,1,Week 2,7
+42,1,Week 2,11
+44,1,Week 2,7
+50,1,Week 2,8
+58,1,Week 2,8
+1,0,Week 4,6
+5,0,Week 4,10
+6,0,Week 4,17
+9,0,Week 4,9
+11,0,Week 4,16
+15,0,Week 4,6
+21,0,Week 4,11
+26,0,Week 4,15
+31,0,Week 4,6
+35,0,Week 4,8
+39,0,Week 4,11
+41,0,Week 4,9
+45,0,Week 4,9
+2,0,Week 4,9
+12,1,Week 4,11
+14,1,Week 4,8
+16,1,Week 4,11
+22,1,Week 4,6
+24,1,Week 4,12
+34,1,Week 4,13
+37,1,Week 4,7
+42,1,Week 4,16
+44,1,Week 4,7
+50,1,Week 4,16
+58,1,Week 4,10
+1,0,Week 6,7
+5,0,Week 6,9
+6,0,Week 6,19
+9,0,Week 6,3
+11,0,Week 6,13
+15,0,Week 6,11
+21,0,Week 6,10
+26,0,Week 6,15
+31,0,Week 6,8
+35,0,Week 6,7
+39,0,Week 6,11
+41,0,Week 6,6
+45,0,Week 6,10
+2,0,Week 6,10
+12,1,Week 6,9
+14,1,Week 6,7
+16,1,Week 6,14
+22,1,Week 6,6
+24,1,Week 6,9
+34,1,Week 6,12
+37,1,Week 6,7
+44,1,Week 6,7
+58,1,Week 6,8

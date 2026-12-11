@@ -1,0 +1,11 @@
+/* Short notes under or beside a figure: readable size, clear bullets */
+.reveal .below { font-size: 0.72em; margin-top: 0.6em; line-height: 1.35; }
+.reveal .below ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5em; margin: 0; }
+.reveal .below li { margin-bottom: 0.35em; break-inside: avoid; }
+.reveal .side { font-size: 0.72em; line-height: 1.4; }
+.reveal .side li { margin-bottom: 0.6em; }
+.reveal .formula { font-size: 0.85em; margin: 0.3em 0 0.5em 0; }
+.reveal table.roomy, .reveal .roomy table { margin: 0.8em auto 1em auto; }
+.reveal .roomy { font-size: 0.8em; }
+.reveal .roomy td, .reveal .roomy th { padding: 0.4em 1.2em !important; }
+.reveal .roomy + p, .reveal .after-table { margin-top: 1em; }

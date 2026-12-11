@@ -1,0 +1,82 @@
+---
+title: "Chapter 5 exercises: non-parametric statistics"
+author: "Your name and student number"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Put this file in the same folder as the exercise csv files, or open it from an RStudio project in that folder.
+
+```{r packages}
+# library(PMCMRplus)  # only if you need post-hoc tests
+```
+
+## Exercise 1: two wheat varieties (C&S Example 19.4)
+
+Use a non-parametric test to determine whether the two wheat varieties differ significantly.
+
+```{r ex1-import}
+chap5exer1 <- read.csv("chap5exer1.csv")
+str(chap5exer1)
+```
+
+```{r ex1-analysis}
+# your code here
+```
+
+Conclusion:
+
+## Exercise 2: four wheat varieties (C&S Example 19.5)
+
+Use a non-parametric test to determine whether the yields of the four varieties are equal.
+
+```{r ex2-import}
+chap5exer2 <- read.csv("chap5exer2.csv")
+str(chap5exer2)
+```
+
+```{r ex2-analysis}
+# your code here
+```
+
+Conclusion:
+
+## Exercise 3: four varieties in randomised blocks (C&S Example 19.6)
+
+Use a non-parametric test to determine whether the four varieties, compared in a randomised block design, differ.
+
+```{r ex3-import}
+chap5exer3 <- read.csv("chap5exer3.csv")
+str(chap5exer3)
+# Note the format: one column per variety, one row per block
+```
+
+```{r ex3-analysis}
+# your code here
+```
+
+Conclusion:
+
+## Exercise 4: two fungal strains (C&S Example 19.3)
+
+Use a non-parametric test to determine whether there is a difference between the two fungal strains.
+
+```{r ex4-import}
+chap5exer4 <- read.csv("chap5exer4.csv")
+str(chap5exer4)
+# Is this design paired or independent? Look at the Plant column.
+```
+
+```{r ex4-analysis}
+# your code here
+```
+
+Conclusion:
+
+---
+
+*Template V0.1, 2026 12 08 12:30 SAST, Biometry 721/821.*

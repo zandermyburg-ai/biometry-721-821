@@ -1,0 +1,157 @@
+---
+title: "SLR"
+author: "Cecile Bester"
+date: "2025-04-23"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+### Simple linear regressesion 
+
+Load required packages 
+
+```{r}
+library(RcmdrMisc)
+library(ggplot2)
+```
+
+Create Influence.Cutoffs function (Function we need later on)
+
+```{r}
+influence.cutoffs <- function(model){
+  p <- length(model$coefficients)
+  n <- length(model$residuals)
+  
+  DFBETAS <- 2/(n^0.5)
+  DFFITS <- 2*(p/n)^0.5
+  COVRATIO.lwr <- 1-3*p/n
+  COVRATIO.upr <- 1+3*p/n
+  cook.D <- 4/n
+  HATDIAG <- 2*p/n
+  
+  list(DFBETAS=DFBETAS,DFFITS=DFFITS,COVRATIO.lwr=COVRATIO.lwr,COVRATIO.upr=COVRATIO.upr,cook.D=cook.D,HATDIAG=HATDIAG)
+}
+
+```
+
+## Example 1
+
+Importing data 
+
+```{r}
+chap6data1 <- read.csv(("chap6data1.csv"),header=T)
+```
+
+visual presentation of data 
+(why is this important?)
+
+```{r}
+chap6data1.plot1 <- ggplot(data=chap6data1,aes(y=MetabolicRate,x=BodyWeight)) 
+chap6data1.plot1 + geom_point(size=2) 
+chap6data1.plot1 + geom_point(size=2)+ geom_smooth(method=lm,se=F)
+
+```
+
+fit model
+
+```{r}
+chap6data1.model1 <- lm(MetabolicRate~BodyWeight,data=chap6data1)
+summary(chap6data1.model1)
+anova(chap6data1.model1)
+
+```
+
+Assess assumptions: normality and homoscedasticity
+
+```{r}
+par(mfrow=c(2,2))
+base::plot(chap6data1.model1)
+par(mfrow=c(1,1))
+shapiro.test(chap6data1.model1$residuals)
+
+```
+
+Prediction, confidence interval and prediction interval 
+
+```{r}
+chap6data1.pred <- data.frame(BodyWeight=c(70,100))
+predict(chap6data1.model1,newdata=chap6data1.pred,interval="confidence")
+predict(chap6data1.model1,newdata=chap6data1.pred,interval="prediction")
+chap6data1.pred2 <- cbind(chap6data1.pred,predict(chap6data1.model1,newdata=chap6data1.pred,interval="confidence"))
+
+chap6data1.predictions <- cbind(chap6data1,predict(chap6data1.model1,interval="prediction"))
+g <- ggplot(chap6data1.predictions,aes(x=BodyWeight,y=MetabolicRate)) + geom_point() + geom_line(aes(y = fit),colour = "blue", linewidth = 1) + stat_smooth(method=lm) + geom_ribbon(aes(ymin = lwr, ymax = upr),  fill = "blue", alpha = 0.4)
+g + geom_point(data=chap6data1.pred2,aes(x=BodyWeight,y=fit),col="red")
+
+```
+
+Model diagnostics (Why is this needed?) 
+
+```{r}
+influence.measures(chap6data1.model1)
+matrix(rstudent(chap6data1.model1),ncol=1)
+influence.cutoffs(chap6data1.model1)
+
+```
+
+## Example 2
+
+Importing data 
+
+```{r}
+chap6data2 <- read.csv(("chap6data2.csv"),header=T)
+```
+
+Transform data 
+
+```{r}
+chap6data2$Ln.Mark <- log(chap6data2$Mark)
+chap6data2$Log.Mark <- log(chap6data2$Mark,base=10)
+```
+
+Fit models using original and transformed data 
+
+```{r}
+chap6data2.model1 <- lm(Mark~Time,data=chap6data2)
+chap6data2.model2 <- lm(Ln.Mark~Time,data=chap6data2)
+chap6data2.model3 <- lm(Log.Mark~Time,data=chap6data2)
+```
+
+OR (How does this method differ?)
+
+```{r}
+chap6data2.model2_2 <- lm(log(Mark)~Time,data=chap6data2)
+chap6data2.model3_2 <- lm(log(Mark,base=10)~Time,data=chap6data2)
+```
+
+Assumptions 
+
+```{r}
+shapiro.test(chap6data2.model1$residuals)
+shapiro.test(chap6data2.model2$residuals)
+shapiro.test(chap6data2.model3$residuals)
+```
+
+Assumptions visually 
+
+```{r}
+base::plot(y=chap6data2.model1$residuals,x=chap6data2.model1$fitted.values,main="Model 1")
+base::plot(y=chap6data2.model2$residuals,x=chap6data2.model2$fitted.values,main="Model 2")
+base::plot(y=chap6data2.model3$residuals,x=chap6data2.model3$fitted.values,main="Model 3")
+```
+
+Prediction
+
+```{r}
+predict(chap6data2.model2,newdata=data.frame(Time=c(52)))
+exp(predict(chap6data2.model2,newdata=data.frame(Time=c(52))))
+predict(chap6data2.model3,newdata=data.frame(Time=c(52)))
+10^(predict(chap6data2.model3,newdata=data.frame(Time=c(52))))  # back-transform the log10 model with 10^
+```
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

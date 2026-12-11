@@ -1,0 +1,285 @@
+---
+title: "descriptive_stats"
+author: "Cecile Bester"
+date: "2024-04-23"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+We will be using R Markdown in Biometry 821/721 to learn the code. 
+You can run each chunk individually as we go through it. 
+
+```{r}
+#Importing you data 
+chap1data1 <-read.csv("chap1data1.csv") 
+
+```
+
+If you see `Error in file(file, "rt") : cannot open the connection`, R cannot find the file:
+
+Ensure that you have the correct working directory. 
+Ensure that all file names are spelled correctly. 
+
+## Categorical variables
+
+To ensure that any categorical variables are not seen as numerical, we need to set them as factors. 
+
+```{r}
+chap1data1$Male <- as.factor(chap1data1$Male)
+chap1data1$Married<- as.factor(chap1data1$Married)
+chap1data1$College <- as.factor(chap1data1$College)
+chap1data1$Distance <- as.factor(chap1data1$Distance)
+chap1data1$Treadmill <- as.factor(chap1data1$Treadmill)
+chap1data1$Shoes <- as.factor(chap1data1$Shoes) 
+```
+
+Installing and loading required packages 
+To find out more of a specific package run the ??[package name]
+
+If a packages is not installed, use install.packages([package name]) before loading it (remove # below). 
+
+```{r}
+#install.packages("modeest")
+#install.packages("RcmdrMisc")
+#install.packages("ggplot2")
+
+library(modeest)
+library(RcmdrMisc)
+library(ggplot2)
+
+```
+
+Running summary statistics 
+
+We can get summary statistics of a specific variable, or all variables. 
+The function numSummary can be used to get specific statistics
+
+mean: measure of centrality 
+sd: standard deviation measure of distribution
+skewness: measure of distribution and normality 
+kurtosis: indication of form of frequency distribution 
+
+```{r}
+#Use summary function to get overall summary statistics for the data set 
+print("Summary Function")
+summary(chap1data1)
+
+#Use square brackets to limit this to a specific variable (or even observation) 
+print("Summary Function limited to specific variable")
+summary(chap1data1[,"Age"])
+
+#The sapply function will apply a function (in this case the summary function) to the elements in the data frane and gives us a vector or matrix output.
+print("sapply Function")
+sapply(chap1data1,summary)
+
+#The numSummary function creates a beatly formatted table of spesific desctiptive statistics. 
+print("numSummary function")
+numSummary(chap1data1[,"Age"],statistics=c("mean","sd","skewness","kurtosis"))
+```
+
+Graphs 
+
+## Barplots
+
+```{r, error=TRUE}
+###Type of Running (this error is deliberate: Type.of.running is text, not a factor)
+plot(chap1data1$Type.of.running,main="Type of Running",ylab="Frequency",xlab="Type of Running",col="darkgray")
+```
+
+If you get an error when working with code, have a look at the code, think what you need and what each part represents. 
+
+When manually drawing a barplot using this data, what would your steps be? Use this information to determine what R needs from you. 
+
+```{r}
+barplot(table(chap1data1$Type.of.running),main="Type of Running",ylab="Frequency",xlab="Type of Running")
+```
+
+```{r}
+###Shoes
+
+plot(chap1data1[,"Shoes"],main="Type of Shoes",ylab="Frequency",xlab="Type of Shoes",col="red")
+barplot(table(chap1data1[,"Shoes"]),main="Type of Shoes",ylab="Frequency",xlab="Type of Shoes",col="green")
+```
+
+Why did we not have to follow the same steps as with types of running? 
+
+## Line plots
+
+```{r}
+
+###Type of running
+
+plot(table(chap1data1[,"Type.of.running"]),main="Type of running",ylab="Frequency",xlab="Type of running",width=1,space=100)
+#or
+barplot(table(chap1data1[,"Type.of.running"]),main="Type of running",ylab="Frequency",xlab="Type of running",width=1,space=100)
+```
+
+## Histograms
+
+```{r}
+###Age
+
+hist(chap1data1[,"Age"],main="Histogram for Age",xlab="Age")
+```
+
+```{r}
+###Runs.per.week
+
+hist(chap1data1[,"Runs.per.week"],main="Histogram for Runs.per.week",xlab="Runs.per.week")
+```
+
+```{r}
+###Miles.per.week
+
+hist(chap1data1[,"Miles.per.week"],main="Histogram for Miles.per.week",xlab="Miles.per.week")
+```
+
+## Pie charts
+
+The problem with pie charts: https://www.data-to-viz.com/caveat/pie.html
+
+```{r}
+
+###Shoes
+
+pie(table(chap1data1[,"Shoes"]),main="Pie chart for type of shoes")
+```
+
+```{r}
+###Type of running
+
+pie(table(chap1data1[,"Type.of.running"]),main="Pie chart for types of running")
+```
+
+## Scatter plots
+
+```{r}
+###Age vs Miles.per.week
+
+plot(x=chap1data1$Age,y=chap1data1$Miles.per.week, main="Age vs Miles per week",ylab="Miles per week",xlab="Age")
+```
+
+```{r}
+###Income vs Runs.per.week
+
+plot(x=chap1data1$Income,y=chap1data1$Runs.per.week, main="Income vs Runs per week",ylab="Runs per week",xlab="Income")
+
+```
+
+## Boxplot
+
+```{r}
+
+###Miles per week
+
+boxplot(chap1data1[,"Miles.per.week"],main="Miles per week Boxplot",ylab="Miles per week",xlab="")
+```
+
+```{r}
+###Miles per week by group (gender)
+
+boxplot(Miles.per.week~Male,data=chap1data1,main="Miles per week Boxplot",ylab="Miles per week",xlab="")
+```
+
+```{r}
+###Miles per week by group (shoes)
+
+boxplot(Miles.per.week~Shoes,data=chap1data1,main="Miles per week by Shoes Boxplot",ylab="Miles per week",xlab="Shoes")
+```
+
+Graphs - GGPLOT
+
+```{r}
+#We have loaded this earlier, so no need to reload if you have loaded it initially, otherwise reload the package. 
+library(ggplot2)
+
+```
+
+## Single barplot
+
+```{r}
+###Types of Shoes
+
+barplot <- ggplot(data=chap1data1,aes(x=Shoes)) + geom_bar(fill="gray",color="black",width=.5)
+barplot + ggtitle("Barplot of Types of Shoes") + labs(x="Types of Shoes",y="Frequency") + theme(plot.title=element_text(size=20),axis.title=element_text(size=14)) 
+```
+
+## Barplot by Group
+
+```{r}
+###Types of shoes and Male
+
+plot2 <- ggplot(data=chap1data1,aes(x=Shoes,y=Miles.per.week)) 
+
+plot2 + geom_bar(aes(fill=Male),position=position_dodge(),stat="identity")  + scale_fill_manual(values=c("#CC6666","#66CC99"))
+
+plot2 <- ggplot(data=chap1data1,aes(x=Shoes)) 
+
+plot2 + geom_bar(aes(fill=Male),position=position_dodge())  + scale_fill_manual(values=c("#CC6666","#66CC99"))
+```
+
+-> use scale_color_manual for points and lines
+
+## Histogram
+
+```{r}
+###Age
+
+histo <- ggplot(chap1data1,aes(x=Age))
+histo + geom_histogram(binwidth=6)
+```
+
+## Pie chart
+
+```{r}
+###Shoes
+
+pie <- ggplot(data=chap1data1,aes(x=factor(1),fill=Shoes)) + geom_bar(width = 1)
+pie + coord_polar("y")
+
+```
+
+## Scatterplots
+
+```{r}
+
+###Runs.per.week vs Age
+
+ggplot(data=chap1data1,aes(y=Runs.per.week,x=Age)) + geom_point(shape=3,color="darkblue") 
+```
+
+```{r}
+###Runs.per.week vs Age by Distance
+
+scatter <- ggplot(data=chap1data1,aes(y=Runs.per.week,x=Age,color=Distance)) 
+scatter + geom_point(size=2) + scale_color_manual(values=c("#CC6666","#66CC99"))
+
+```
+
+```{r}
+###Runs.per.week vs Age by Distance (with trend lines)
+
+scatter2 <- ggplot(data=chap1data1,aes(y=Runs.per.week,x=Age,color=Distance)) 
+scatter2 + geom_point(size=2) + scale_color_manual(values=c("#CC6666","#66CC99")) + geom_smooth(method=lm,se=F)
+```
+
+## Boxplots
+
+```{r}
+###Miles per week by Distance
+
+ggplot(chap1data1,aes(factor(Distance),Miles.per.week)) + geom_boxplot()
+
+```
+
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

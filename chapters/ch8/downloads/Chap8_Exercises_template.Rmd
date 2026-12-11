@@ -1,0 +1,51 @@
+---
+title: "Chapter 8 exercises: analysis of covariance"
+author: "Your name and student number"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Put this file in the same folder as the exercise csv files, or open it from an RStudio project in that folder.
+
+```{r packages}
+# library(car)        # Anova(type = 3)
+# library(emmeans)    # adjusted means
+```
+
+## Exercise 1
+
+C&S Table 17.1, p. 257 (`chap8exer1.csv`). Perform an ANCOVA to determine whether the leaf area (Y) differs between the two fertilisers. Give the Type III SS table, and state your conclusions about the treatments and the covariate. (Note: `Fertilizer` is coded 1 and 2: make it a factor.)
+
+```{r ex1-import}
+chap8exer1 <- read.csv("chap8exer1.csv")
+str(chap8exer1)
+```
+
+```{r ex1-analysis}
+# your code here
+```
+
+Conclusion:
+
+## Exercise 2
+
+C&S Example 17.2, p. 261 (`chap8exer2.csv`). Perform an ANCOVA to determine whether the present wheat yield (Y) differs between the three treatments. Give the Type III SS table, carry out multiple comparisons of the adjusted means, and check the assumptions (normality, constant variance, common slope).
+
+```{r ex2-import}
+chap8exer2 <- read.csv("chap8exer2.csv")
+str(chap8exer2)
+```
+
+```{r ex2-analysis}
+# your code here
+```
+
+Conclusion:
+
+---
+
+*Template V0.1, 2026 12 08 15:13 SAST, Biometry 721/821.*

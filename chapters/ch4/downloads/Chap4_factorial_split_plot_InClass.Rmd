@@ -1,0 +1,363 @@
+---
+title: "FD_SP"
+author: "Cecile Bester"
+date: "2025-04-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Load required packages
+
+```{r}
+library(RcmdrMisc)
+```
+
+Split-plot multiple comparisons are done with `emmeans` on a mixed model (`lmer`), which uses the correct error term for each comparison automatically. (Older versions pasted the `splitplotHSD` function here; it is no longer needed.)
+
+```{r}
+library(car)
+library(emmeans)
+library(lme4)
+library(lmerTest)   # F tests with Kenward-Roger df for lmer models
+```
+
+### Factorial design 
+
+Blood pressure example as introduction 
+Import blood pressure data
+What is the argument sep="|" and why do we include it in this case? 
+
+```{r}
+bp_data <- read.csv(("bp_data.csv"),sep="|")
+```
+
+Since it is a factorial design we need to consider the combination of treatments. To do this we need to create a new group varible that indicates the combination between the two factos. 
+
+```{r}
+bp_data$Group <- as.factor(paste(bp_data$Biofeedback, bp_data$Drug, sep="-"))
+```
+
+And interaction plot can provide an initial indication of possible interaction between treatments. 
+Play around with the arguments of the plots and see how the final product changes 
+
+```{r}
+interaction.plot(bp_data$Biofeedback, bp_data$Drug, bp_data$Blood.Pressure, ylim=c(70,200),
+                 type="b",col="blue",pch=20,ylab="Mean of Blood.Pressure",xlab="Biofeedback",trace.label="Drug",
+                 main="Interaction plot of Biofeedback vs Drug on Blood.Pressure")
+
+boxplot(Blood.Pressure~Group,data=bp_data)
+```
+
+Use the lm function to fit the general linear model 
+
+Interpret the results. How does it change depending if you use a 1% or 5% level of significance? 
+
+```{r}
+#bp.model1 <- lm(Blood.Pressure ~ Biofeedback + Drug +Biofeedback*Drug, data=bp_data)
+bp.model1 <- lm(Blood.Pressure ~ Biofeedback*Drug, data=bp_data)
+summary(bp.model1)
+anova(bp.model1)
+```
+
+## Assumptions 
+
+Test normality
+
+```{r}
+shapiro.test(bp.model1$residuals)
+```
+
+Test homoscedasticity
+Take note that we test this over the combinations of treatments 
+
+```{r}
+bartlett.test(Blood.Pressure ~ Group, data=bp_data)
+```
+
+## Two-way factorial designs 
+
+## Two-way factorial design (3*2 design)
+
+Import data
+
+```{r}
+chap4data1 <- read.csv(("chap4data1.csv"))
+```
+
+Create a new variable with the combinations 
+
+```{r}
+chap4data1$Group <- as.factor(paste(chap4data1$POISON,chap4data1$TREAT,sep="-"))
+```
+
+Interaction plot 
+
+```{r}
+interaction.plot(chap4data1$TREAT,chap4data1$POISON,chap4data1$RATE,
+                 type="b",col="blue",pch=20,ylab="Mean of RATE",xlab="TREAT",trace.label="POISON",
+                 main="Interaction plot of TREAT vs POISON on RATE")
+```
+
+construct model using lm function
+
+```{r}
+chap4data1.model1 <- lm(RATE ~ TREAT + POISON +TREAT:POISON, data=chap4data1)
+summary(chap4data1.model1)
+anova(chap4data1.model1)
+```
+
+## Assumptions 
+
+Test normality
+
+```{r}
+shapiro.test(chap4data1.model1$residuals)
+```
+
+Test homoscedasticity
+
+```{r}
+bartlett.test(RATE ~ Group, data=chap4data1)
+```
+
+## Two-way factorial design (4*4 design)
+
+Import data 
+
+```{r}
+chap4data2 <- read.csv(("chap4data2.csv"))
+
+```
+
+Set categorial variables represented by numbers to factors 
+
+```{r}
+chap4data2$PROTEIN <- as.factor(chap4data2$PROTEIN)
+chap4data2$FIBRE <- as.factor(chap4data2$FIBRE)
+```
+
+Create a variable for the combinations 
+
+```{r}
+chap4data2$Group <- as.factor(paste(chap4data2$PROTEIN,chap4data2$FIBRE,sep="-"))
+```
+
+Interaction plot 
+
+```{r}
+interaction.plot(chap4data2$PROTEIN,chap4data2$FIBRE,chap4data2$INCREASE,
+                 type="b",col="blue",pch=20,ylab="Mean of INCREASE",xlab="PROTEIN",trace.label="FIBRE",
+                 main="Interaction plot of PROTEIN vs FIBRE on INCREASE")
+```
+
+```{r}
+chap4data2.model1 <- lm(INCREASE~FIBRE*PROTEIN,data=chap4data2)
+chap4data2.model1 <- lm(INCREASE~FIBRE+PROTEIN+FIBRE:PROTEIN,data=chap4data2)
+anova(chap4data2.model1)
+
+```
+
+Assumptions 
+Test normality
+
+```{r}
+shapiro.test(chap4data2.model1$residuals)
+```
+
+Test homoscedasticity
+
+```{r}
+bartlett.test(INCREASE ~ Group, data=chap4data2)
+
+```
+
+Multiple comparisons 
+Ensure you know when you need to perform multiple comparisons and what type to perform. 
+
+```{r}
+TukeyHSD(aov(INCREASE~FIBRE+PROTEIN+FIBRE:PROTEIN,data=chap4data2),which="PROTEIN")
+TukeyHSD(aov(INCREASE~FIBRE+PROTEIN+FIBRE:PROTEIN,data=chap4data2),which="FIBRE")
+
+library(emmeans)
+# Estimated marginal means of Protein within each Fibre level
+emm_protein_by_fibre <- emmeans(chap4data2.model1, ~ PROTEIN | FIBRE)
+# Pairwise comparisons with Tukey adjustment
+pairs(emm_protein_by_fibre, adjust = "tukey")
+```
+
+### Three way factorial design
+
+## Three way factorial design (3*2*2 design)
+
+Import data 
+
+```{r}
+chap4data3 <- read.csv(("chap4data3.csv"))
+chap4data3$GENDER <- as.factor(chap4data3$GENDER)
+chap4data3$REST <- as.factor(chap4data3$REST)
+```
+
+Set categorical variables represented by numbers to factors 
+
+```{r}
+chap4data3$MANUFACTURER <- as.factor(chap4data3$MANUFACTURER)
+```
+
+Interaction Plots 
+
+```{r}
+#Separate each manufacturer into its own new data set 
+chap4data3_M1 <- chap4data3[chap4data3$MANUFACTURER=="1",]
+chap4data3_M2 <- chap4data3[chap4data3$MANUFACTURER=="2",]
+chap4data3_M3 <- chap4data3[chap4data3$MANUFACTURER=="3",]
+
+par(mfrow=c(3,1)) #Change this code to not see all the plots at once
+interaction.plot(chap4data3_M1$GENDER,chap4data3_M1$REST,chap4data3_M1$BLOOD_PRESSURE,
+                 type="b",col="blue",pch=20,ylab="Mean of BLOOD_PRESSURE",xlab="SEX",trace.label="REST",
+                 ylim=c(80,150),
+                 main="Interaction plot of SEX vs REST on BLOOD_PRESSURE for MAN1")
+interaction.plot(chap4data3_M2$GENDER,chap4data3_M2$REST,chap4data3_M2$BLOOD_PRESSURE,
+                 type="b",col="blue",pch=20,ylab="Mean of BLOOD_PRESSURE",xlab="SEX",trace.label="REST",
+                 ylim=c(80,150),
+                 main="Interaction plot of SEX vs REST on BLOOD_PRESSURE for MAN2")
+interaction.plot(chap4data3_M3$GENDER,chap4data3_M3$REST,chap4data3_M3$BLOOD_PRESSURE,
+                 type="b",col="blue",pch=20,ylab="Mean of BLOOD_PRESSURE",xlab="SEX",trace.label="REST",
+                 ylim=c(80,150),
+                 main="Interaction plot of SEX vs REST on BLOOD_PRESSURE for MAN3")
+
+```
+
+```{r}
+chap4data3.model1 <- lm(BLOOD_PRESSURE~GENDER*MANUFACTURER*REST,data=chap4data3)
+anova(chap4data3.model1)
+
+```
+
+Interpret the results. Can multiple comparisons be performed? 
+
+Remember to test the assumptions 
+
+## Three way factorial design (3*3*3 design)
+
+Import the data 
+
+```{r}
+chap4data4 <- read.csv(("chap4data4.csv"))
+```
+
+Set categorical variables represented by numbers to factors 
+
+```{r}
+chap4data4$LEVEL <- as.factor(chap4data4$LEVEL)
+```
+
+```{r}
+chap4data4.model1 <- lm(DNAcon~LEVEL*TREATMENT*PHYS,data=chap4data4)
+anova(chap4data4.model1)
+
+library(emmeans)
+# Estimated marginal means of TREATMENT within each PHYS level
+emm_treatment_by_phys <- emmeans(chap4data4.model1, ~ TREATMENT | PHYS)
+# Pairwise comparisons with Tukey adjustment
+pairs(emm_treatment_by_phys, adjust = "tukey")
+
+```
+
+### Randomised Block Split Plot Design (2*2 design)
+
+Import data 
+
+```{r}
+chap4data5 <- read.csv(("chap4data5.csv"))
+```
+
+Set categorical variables represented by numbers to factors 
+
+```{r}
+chap4data5$Block <- as.factor(chap4data5$Block)
+chap4data5$Size <- as.factor(chap4data5$Size)
+```
+
+Interaction plot 
+
+```{r}
+interaction.plot(chap4data5$PP,chap4data5$Size,chap4data5$Conc,
+                 type="b",col="blue",pch=20,ylab="Mean of Conc",xlab="PP",trace.label="Size",
+                 main="Interaction plot of PP vs Size on Conc")
+```
+
+```{r}
+chap4data5.model1 <- aov(Conc~Block + PP*Size + Error(Block/PP/Size),data=chap4data5)
+summary(chap4data5.model1)
+```
+
+Multiple comparisons for PP
+The same split-plot as a mixed model: the whole-plot error is the random `Block:PP` term. The F tests match the `aov` table above.
+
+```{r}
+# Note: here Error(a) MS (5.0) < Error(b) MS (9.8), so lmer gives a "singular fit" (main-plot variance = 0)
+# and pools the errors. With 2 levels of PP the aov F test above is already the comparison; report that.
+chap4data5.model2 <- lmer(Conc ~ Block + PP*Size + (1|Block:PP), data=chap4data5)
+anova(chap4data5.model2, ddf="Kenward-Roger")
+emmeans(chap4data5.model2, pairwise ~ PP, lmer.df="kenward-roger")    # whole-plot factor
+emmeans(chap4data5.model2, pairwise ~ Size, lmer.df="kenward-roger")  # sub-plot factor
+```
+
+### Completely Randomised Split Plot design (3*5 design)
+
+Import data 
+
+```{r}
+chap4data6 <- read.csv(("chap4data6.csv"))
+```
+
+Set categorical variables represented by numbers to factors 
+
+```{r}
+chap4data6$Cabinet <- as.factor(chap4data6$Cabinet)
+chap4data6$Nutrient_level <- as.factor(chap4data6$Nutrient_level)
+chap4data6$Temp <- as.factor(chap4data6$Temp)
+```
+
+Interaction plot 
+
+```{r}
+interaction.plot(chap4data6$Temp,chap4data6$Nutrient_level,chap4data6$Yield,
+                 type="b",col="blue",pch=20,ylab="Mean of Yield",xlab="Temp",trace.label="Nutrient_level",
+                 main="Interaction plot of Temp vs Nutrient_level on Yield")
+```
+
+```{r}
+chap4data6.model1 <- aov(Yield~Temp*Nutrient_level+Error(Cabinet),data=chap4data6)
+summary(chap4data6.model1)
+```
+
+Multiple comparisons 
+
+```{r}
+# Mixed-model version: Cabinet (the whole plot) is random
+chap4data6.model2 <- lmer(Yield ~ Temp*Nutrient_level + (1|Cabinet), data=chap4data6)
+anova(chap4data6.model2, ddf="Kenward-Roger")
+emmeans(chap4data6.model2, pairwise ~ Nutrient_level, lmer.df="kenward-roger")
+
+#Compare Nutrient levels within each Temp level
+library(emmeans)
+
+# Estimated marginal means of Nutrient within each Temp
+emm_nutrient_by_temp <- emmeans(
+  chap4data6.model2,
+  ~ Nutrient_level | Temp
+)
+
+# Pairwise comparisons with Tukey adjustment
+pairs(emm_nutrient_by_temp, adjust = "tukey")
+
+```
+
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

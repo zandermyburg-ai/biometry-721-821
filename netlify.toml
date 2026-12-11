@@ -1,0 +1,5 @@
+# Netlify deploys the pre-rendered _site folder (R and Quarto are not needed on Netlify).
+# The build command re-runs the answer-leak guard; the deploy fails if it finds answers.
+[build]
+  publish = "."
+  command = "bash scripts/check_no_answers.sh ."

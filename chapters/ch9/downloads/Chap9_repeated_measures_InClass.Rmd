@@ -1,0 +1,76 @@
+---
+title: "RM"
+author: "Cecile Bester"
+date: "2025-05-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Required packages
+
+```{r}
+library(RcmdrMisc)
+library(ggplot2)
+library(nlme)
+library(emmeans)
+```
+
+### Repeated measurments 
+
+## Example 1
+
+Import data 
+
+```{r}
+chap9data1 <- read.csv("chap9data1.csv")
+```
+
+Converting categorical variables represented by numbers to factors 
+
+```{r}
+chap9data1$Food <- as.factor(chap9data1$Food)
+chap9data1$Calf <- as.factor(chap9data1$Calf)
+chap9data1$Month <- as.factor(chap9data1$Month)
+```
+
+fit model
+
+```{r}
+chap9data1.model1 <- lme(Weight~Month*Food,random=~1|Calf,data=chap9data1)
+anova(chap9data1.model1)
+#or
+chap9data1.model2 <- aov(Weight~Food*Month + Error(Calf),data=chap9data1)
+summary(chap9data1.model2)
+```
+
+Multiple comparisons
+
+```{r}
+emmeans(chap9data1.model1, pairwise ~ Month)            # averaged over Food
+emmeans(chap9data1.model1, pairwise ~ Food | Month)     # Food compared within each month (use if Month:Food is significant)
+```
+
+## Covariance structures
+
+The random-intercept model above assumes compound symmetry (CS): any two months on the same calf are equally correlated. Measurements close in time are usually more alike, so compare other structures and choose the one with the lowest AIC.
+
+```{r}
+chap9data1$Time <- as.numeric(as.character(chap9data1$Month))
+chap9data1 <- chap9data1[order(chap9data1$Calf, chap9data1$Time), ]
+
+cs  <- gls(Weight ~ Month*Food, data=chap9data1, correlation=corCompSymm(form = ~ 1 | Calf), method="REML")
+ar1 <- gls(Weight ~ Month*Food, data=chap9data1, correlation=corAR1(form = ~ Time | Calf), method="REML")
+un  <- gls(Weight ~ Month*Food, data=chap9data1, correlation=corSymm(form = ~ 1 | Calf),
+           weights=varIdent(form = ~ 1 | Month), method="REML")
+anova(cs, ar1, un)      # same fixed effects, so REML AIC/BIC can be compared
+
+anova(ar1)               # F tests under the chosen structure (replace ar1 with the best model)
+emmeans(ar1, pairwise ~ Month)
+```
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

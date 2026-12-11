@@ -1,0 +1,356 @@
+---
+title: "Categorical"
+author: "Cecile Bester"
+date: "2025-05-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Required pacakges 
+
+```{r}
+# install.packages("ROCR")   # run once in the Console, not in the script
+library(RcmdrMisc)
+library(ggplot2)
+library(car)
+library(ROCR)
+```
+
+Functions 
+
+## the allSubsets() function
+
+```{r}
+allSubsets.LogistReg <- function(data, y.name = "Y", perf.measure = c("AIC", "BIC")) {
+  perf.measure <- match.arg(perf.measure)
+  Cols <- setdiff(names(data), y.name)
+  n <- length(Cols)
+  id <- unlist(lapply(1:n, function(i) combn(1:n, i, simplify = FALSE)), recursive = FALSE)
+  Formulas <- sapply(id, function(i) paste(y.name, "~", paste(Cols[i], collapse = "+")))
+  res <- data.frame(Model = Formulas, AIC = NA_real_, BIC = NA_real_)
+  for (i in seq_along(Formulas)) {
+    fit <- glm(as.formula(Formulas[i]), data = data, family = binomial)
+    res$AIC[i] <- AIC(fit)
+    res$BIC[i] <- BIC(fit)
+  }
+  res <- res[order(res[[perf.measure]]), ]   # smaller AIC/BIC is better
+  rownames(res) <- NULL
+  res
+}
+
+# Cut-offs for influence diagnostics (same function as Chapters 6 and 7)
+influence.cutoffs <- function(model){
+  p <- length(model$coefficients)
+  n <- length(model$residuals)
+  list(DFBETAS = 2/(n^0.5), DFFITS = 2*(p/n)^0.5,
+       COVRATIO.lwr = 1-3*p/n, COVRATIO.upr = 1+3*p/n,
+       cook.D = 4/n, HATDIAG = 2*p/n)
+}
+```
+
+Function to calculate the gini coefficient for a binary classifier
+
+```{r}
+
+calcGini <- function(model,Y){
+  
+  probs <- predict(model,type="response")
+  pred <- prediction(probs,Y)
+  perf <- performance(pred,'auc')
+  gini <- abs(1-2*attr(perf,'y.values')[[1]])
+  return(gini)
+}
+
+```
+
+Function for the ROC Curve 
+
+```{r}
+# The ROCR package provides prediction() and performance(); earlier versions pasted its source code here.
+library(ROCR)
+ROC.curve<-function(model, response,plotTitle="ROC Curve"){
+  # Function to plot ROC curve for a logistic regression model (Biometry 771 class)
+
+  model.pr <- predict(model, type = "response", model$data)
+  print(performance(prediction(model.pr, response), "auc"))  # Area under the ROC curve
+  cat("Note: The area under the receiver operating characteristic (ROC) curve \nis given at the \"y.values\" slot in the output above.\n")
+  model.perf <- performance(prediction(model.pr, response), "tpr", "fpr")
+  plot(model.perf, lty = 1, xlab = "1 - Specificity", ylab = "Sensitivity",main=plotTitle)
+  abline(a = 0, b = 1, lty = 3)
+  cat("\n")
+  cat("Odds ratio estimates for the parameters in the model:\n")
+  cat("\n")
+  print(exp(coefficients(model)[-1]))
+}
+
+#******************************************************************
+
+#******************************************************************
+ROC.curve.test<-function(model, testSet, response,plotTitle="ROC Curve"){
+  # Function to plot ROC curve for a logistic regression model on test data (Biometry 881 class)
+  
+  model.pr <- predict(model, type = "response", newdata=testSet)
+  print(performance(prediction(model.pr, response), "auc"))  # Area under the ROC curve
+  cat("Note: The area under the receiver operating characteristic (ROC) curve \nis given at the \"y.values\" slot in the output above.\n")
+  model.perf <- performance(prediction(model.pr, response), "tpr", "fpr")
+  plot(model.perf, lty = 1, main = plotTitle, xlab = "1 - Specificity", ylab = "Sensitivity")
+  abline(a = 0, b = 1, lty = 3)
+  cat("\n")
+  cat("Odds ratio estimates for the parameters in the model:\n")
+  cat("\n")
+  print(exp(coefficients(model)[-1]))
+}
+
+```
+
+## Interactively show graphs in lectures
+
+These two demonstrations use **manipulate**, which only works inside RStudio (sliders appear in the Plots pane). Run them in RStudio; they are skipped when the document is knitted.
+
+```{r, eval=FALSE}
+# install.packages("manipulate")   # once, in the Console
+library(manipulate)
+```
+
+```{r, eval=FALSE}
+#Logistic regression
+
+x <- seq(-10,10,len=1000)
+
+manipulate(
+  
+  plot(x,exp(beta0+beta1*x) / (1+exp(beta0+beta1*x)),
+       type="l",lwd=3,frame=FALSE,ylim=c(0,1)),
+  beta1 = slider(-2,2,step=.1,initial=2),
+  beta0 = slider(-2,2,step=.1,initial=0)
+  
+)
+
+#Simple linear regression
+
+x <- seq(-10,10,len=100)
+
+manipulate(
+  plot(x=x,y=beta0+beta1*x, xlim = c(-15, 15), type = "l", ylim=c(-20,20)),
+  beta1 = slider(-5,5,step=0.5,initial=2),
+  beta0 = slider(-10,10,step=1,initial=-1)
+ 
+ )
+
+```
+
+### Contingency tables 
+
+Create data.frame for colour blind example
+
+```{r}
+chap10data.cb <- matrix(c(45,126,30,212),byrow=T,nrow=2,ncol=2)
+colnames(chap10data.cb) <- c("Colour.Blind","Not.colour.blind")
+rownames(chap10data.cb) <- c("Male","Female")
+```
+
+Test for an association
+
+```{r}
+chisq.test(chap10data.cb)
+```
+
+## Example 1
+
+Import data 
+
+```{r}
+chap10data1 <- read.csv("chap10data1.csv")
+```
+
+Create a contingency table 
+
+```{r}
+chap10.data1.table1 <- xtabs(~Poured+Guess, data=chap10data1)
+```
+
+Test for an association
+
+```{r}
+chisq.test(chap10.data1.table1, correct=FALSE)
+chisq.test(chap10.data1.table1, correct=FALSE)$expected 
+fisher.test(chap10.data1.table1)
+```
+
+## Example 2
+
+Import data 
+
+```{r}
+chap10data2 <- read.csv("chap10data2.csv")
+```
+
+Create a contingency table 
+
+```{r}
+chap10.data2.table1 <- xtabs(~Activity+Province, data=chap10data2)
+```
+
+Test for an assosiation 
+
+```{r}
+chisq.test(chap10.data2.table1, correct=FALSE)
+chisq.test(chap10.data2.table1, correct=FALSE)$expected
+fisher.test(chap10.data2.table1)
+```
+
+### Logistic regression 
+
+## Example 3
+
+Import data 
+
+```{r}
+chap10data3 <- read.csv("chap10data3.csv")
+```
+
+glm() needs a 0/1 (or factor) response. With Died stored as the text "Yes"/"No" the model fails with `y values must be 0 <= y <= 1`. Recode it first:
+
+```{r}
+chap10data3$Died <- ifelse(chap10data3$Died == "Yes", 1, 0)
+```
+
+fit logistic regression model
+
+```{r}
+chap10data3.model1 <- glm(Died ~ Birthweight, family=binomial(), data=chap10data3)
+summary(chap10data3.model1)
+```
+
+Visualise the fitted values (probabilities)
+
+```{r}
+plot(chap10data3$Birthweight,chap10data3.model1$fitted,pch=19,col="red",xlab="Birth weight (in g)",ylab="Probability of Death")
+```
+
+Odds ratios for estimates
+
+```{r}
+exp(chap10data3.model1$coefficients)
+exp(confint(chap10data3.model1))
+```
+
+Goodness-of-fit
+
+```{r}
+anova(chap10data3.model1,test="Chisq")
+```
+
+evaluate the performance of the model - ROC curve
+
+```{r}
+ROC.curve(chap10data3.model1,response=chap10data3$Died)
+```
+
+Evaluate the performance of the model - gini coefficient
+
+```{r}
+chap10data3.model1.pr <- predict(chap10data3.model1,type="response",chap10data3.model1$data)
+chap10data3.model1.auc <- performance(prediction(chap10data3.model1.pr, chap10data3$Died), "auc")
+chap10data3.model1.gini <- abs(1-2*attr(chap10data3.model1.auc,'y.values')[[1]])
+chap10data3.model1.gini
+calcGini(chap10data3.model1, Y=chap10data3$Died)   # same value with the helper function
+
+```
+
+Diagnostic procedures
+
+```{r}
+influence.measures(chap10data3.model1)
+influence.cutoffs(chap10data3.model1) #Remember where the influence.cutoffs function comes from 
+```
+
+Confusion matrix
+
+```{r}
+chap10data3$probs <-predict(chap10data3.model1,type="response")
+chap10data3$preds <- ifelse(chap10data3$probs>=0.2,1,0)   # 0.2 cut-off; try others
+table(chap10data3[,c("Died","preds")])
+
+```
+
+### Multiple logistic regression 
+
+## Example 4
+
+Import data 
+
+```{r}
+chap10data4 <- read.csv("chap10data4.csv")
+```
+
+Convert yes to 1 and no to 0 
+
+```{r}
+chap10data4$Discharged <- ifelse(chap10data4$Discharged == "Yes", 1, 0)
+chap10data4$Delivery_mode <- as.factor(chap10data4$Delivery_mode)
+```
+
+Visualise data
+
+```{r}
+plot(y=chap10data4[chap10data4$Discharged=="0",]$Birthweight,
+     x=chap10data4[chap10data4$Discharged=="0",]$Apgar_score,col="blue",ylab="Weight",xlab="Apgar")
+points(y=chap10data4[chap10data4$Discharged=="1",]$Birthweight,
+     x=chap10data4[chap10data4$Discharged=="1",]$Apgar_score,col="red")
+
+scatterplotMatrix(~Birthweight + Apgar_score + Temperature,data=chap10data4,
+                  groups=chap10data4$Discharged,
+                  main="Scatterplot matrix of Chapter 10 data set 4")
+```
+
+Fit logistic regression model
+
+```{r}
+chap10data4.model1 <- glm(Discharged ~ ., family=binomial(), data=chap10data4)
+summary(chap10data4.model1)
+```
+
+Assess multicollinearity
+
+```{r}
+vif(chap10data4.model1)
+```
+
+Variable selection
+
+```{r}
+stepwise(chap10data4.model1,direction="backward/forward",criterion="AIC")
+allSubsets.LogistReg(chap10data4,y.name="Discharged",perf.measure="AIC")
+```
+
+Fit the final model
+
+```{r}
+chap10data4.model2 <- glm(Discharged ~ Delivery_mode+Birthweight+Apgar_score, family=binomial(), data=chap10data4)
+summary(chap10data4.model2)
+```
+
+Assess the final model
+
+```{r}
+ROC.curve(chap10data4.model2,response=chap10data4$Discharged)
+calcGini(chap10data4.model2,Y=chap10data4$Discharged)
+chap10data4$Probs <- predict(chap10data4.model2,type="response")
+chap10data4$Preds <- ifelse(chap10data4$Probs>=0.2,"1","0")
+table(Predicted=chap10data4$Preds, Observed=chap10data4$Discharged)
+mean(chap10data4$Preds!=chap10data4$Discharged)
+```
+
+Predicting with the final model
+
+```{r}
+predict(chap10data4.model2,newdata=data.frame(Delivery_mode="Caesarean",Birthweight=1000,Apgar_score=6),type="response")
+```
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

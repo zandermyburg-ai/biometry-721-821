@@ -1,0 +1,86 @@
+---
+title: "Chapter 3 exercises: ANOVA for CR, RB and LS designs"
+author: "Your name and student number"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Put this file in the same folder as `chap3exer1.csv`, `chap3exer2.csv` and `chap3exer3.csv`, or open it from an RStudio project in that folder.
+
+```{r packages}
+library(car)       # Anova(), leveneTest()
+library(emmeans)   # multiple comparisons
+library(multcomp)  # cld() letter displays
+```
+
+## Exercise 1: completely randomised design (chap3exer1.csv)
+
+Four wheat varieties (C&S Table 9.4). Do the yields differ?
+
+```{r ex1-import}
+chap3exer1 <- read.csv("chap3exer1.csv")
+str(chap3exer1)
+```
+
+1. State H0 and H1.
+
+2. Fit the model and give the ANOVA table.
+
+```{r ex1-model}
+# your code here
+```
+
+3. Check the assumptions (normality and equal variance of the residuals).
+
+```{r ex1-assumptions}
+# your code here
+```
+
+4. If H0 is rejected, which varieties differ? Use Tukey's method.
+
+```{r ex1-comparisons}
+# your code here
+```
+
+5. Conclusion, in one or two sentences, in the language of the experiment:
+
+## Exercise 2: randomised block design (chap3exer2.csv)
+
+Three cultivation systems (A, B, C) and traditional seedbed preparation (D), five blocks; kale dry matter yield (t/ha) (C&S Exercise 10.1).
+
+```{r ex2-import}
+chap3exer2 <- read.csv("chap3exer2.csv")
+str(chap3exer2)
+# Hint: which variable is stored as a number but is really a group label?
+```
+
+```{r ex2-analysis}
+# your code here: model, ANOVA table, assumptions, multiple comparisons
+```
+
+Conclusion:
+
+## Exercise 3: Latin square design (chap3exer3.csv)
+
+Five phosphate levels (P1 to P5); potato tuber dry matter (kg DM/plot) (C&S Exercise 11.1).
+
+```{r ex3-import}
+chap3exer3 <- read.csv("chap3exer3.csv")
+str(chap3exer3)
+table(chap3exer3$Treatment)
+# Look carefully at the Treatment labels. Is anything odd? (Hint: ?read.csv, argument strip.white)
+```
+
+```{r ex3-analysis}
+# your code here: model, ANOVA table, assumptions, multiple comparisons
+```
+
+Conclusion:
+
+---
+
+*Template V0.1, 2026 12 08 11:45 SAST, Biometry 721/821.*

@@ -1,0 +1,68 @@
+---
+title: "Chapter 1 exercises: descriptive statistics"
+author: "Your name and student number"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Put this file in the same folder as the exercise csv files, or open it from an RStudio project in that folder.
+
+```{r packages}
+library(modeest)   # mfv() for the mode
+library(RcmdrMisc) # numSummary()
+```
+
+## Exercise 1: plant height (C&S Example 2.1)
+
+Calculate the mean, median, variance, standard deviation, standard error of the mean and coefficient of variation.
+
+```{r ex1-import}
+chap1exer1 <- read.csv("chap1exer1.csv")
+# or enter the data yourself: matrix(c(14.8,15.2,17.4,11.6,12.5),ncol=1)
+str(chap1exer1)
+```
+
+```{r ex1-analysis}
+# your code here
+```
+
+Conclusion:
+
+## Exercise 2: tillers
+
+Report the mean, median and mode; the variance and standard deviation; and produce a line plot.
+
+```{r ex2-import}
+chap1exer2 <- read.csv("chap1exer2.csv")
+str(chap1exer2)
+# Note: the column in the file is called Tillers.
+```
+
+```{r ex2-analysis}
+# your code here
+```
+
+Conclusion:
+
+## Exercise 3: barley plot yields (C&S Example 3.2)
+
+Determine the mean, minimum and maximum, standard deviation, range, first and third quartiles and interquartile range. Produce a histogram and a box plot.
+
+```{r ex3-import}
+chap1exer3 <- read.csv("chap1exer3.csv")
+str(chap1exer3)
+```
+
+```{r ex3-analysis}
+# your code here
+```
+
+Conclusion:
+
+---
+
+*Template V0.1, 2026 12 08 12:30 SAST, Biometry 721/821.*

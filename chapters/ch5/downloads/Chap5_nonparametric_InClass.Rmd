@@ -1,0 +1,107 @@
+---
+title: "NP"
+author: "Cecile Bester"
+date: "2025-04-22"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+### Non-parametric Test
+
+## Wilcoxon rank-sum test 
+
+Import data 
+
+```{r}
+# setwd() removed: open the .Rproj / set the working directory to the folder with the data instead
+chap5data1 <- read.csv(("chap5data1.csv"),header=T)
+```
+
+What type of varible is Rating? Why does this matter to us? 
+
+```{r}
+wilcox.test(Rating~Medication,alternative="two.sided",data=chap5data1)
+```
+
+## Wilcoxon matched-pair signed-rank test 
+
+Import data 
+
+```{r}
+chap5data2 <- read.csv(("chap5data2.csv"),header=T)
+```
+
+```{r}
+with(chap5data2,wilcox.test(Virus_A, Virus_B, alternative='two.sided',paired=TRUE))
+
+wilcox.test(chap5data2$Virus_A,
+            chap5data2$Virus_B,
+            alternative = "two.sided",
+            paired = TRUE)
+```
+
+## Kruskal-Wallis test
+
+Import data 
+
+```{r}
+chap5data3 <- read.csv(("chap5data3.csv"),header=T)
+```
+
+Dunn's test needs the **PMCMRplus** package (install once with `install.packages("PMCMRplus")`). The old PMCMR package has been removed from CRAN.
+
+```{r}
+with(chap5data3,tapply(Caterpillars,Treatment,median,na.rm=TRUE))
+kruskal.test(Caterpillars~Treatment, data=chap5data3)
+
+chap5data3$Treatment <- as.factor(chap5data3$Treatment)
+```
+
+```{r dunn, eval=requireNamespace("PMCMRplus", quietly=TRUE)}
+# Dunn test
+library(PMCMRplus)
+kwAllPairsDunnTest(Caterpillars~Treatment,
+                   p.adjust.method="bonferroni",
+                   data=chap5data3)
+```
+
+If PMCMRplus is not available, `pairwise.wilcox.test()` in base R gives Bonferroni-adjusted pairwise rank-sum tests:
+
+```{r}
+pairwise.wilcox.test(chap5data3$Caterpillars, chap5data3$Treatment, p.adjust.method="bonferroni", exact=FALSE)
+```
+
+## Friedman test
+
+Import data 
+
+```{r}
+chap5data4 <- read.csv(("chap5data4.csv"),header=T)
+```
+
+```{r}
+Responses <- na.omit(with(chap5data4, cbind(Wine_A, Wine_B, Wine_C, Wine_D)))
+cat("\nMedians:\n") 
+apply(Responses, 2, median) 
+friedman.test(Responses)
+#OR (remove # to run)
+#friedman.test(na.omit(with(chap5data4, cbind(Wine_A, Wine_B, Wine_C, Wine_D))))
+#OR remove # to run)
+#friedman.test(as.matrix(chap5data4[,2:5]))
+
+```
+
+Post-hoc comparisons after Friedman (needs PMCMRplus):
+
+```{r nemenyi, eval=requireNamespace("PMCMRplus", quietly=TRUE)}
+library(PMCMRplus)
+frdAllPairsNemenyiTest(Responses)
+```
+
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*

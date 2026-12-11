@@ -1,0 +1,158 @@
+---
+title: "t_tests"
+author: "Cecile Bester"
+date: "2025-04-14"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+#### One sample examples
+
+With a one sample t-test, there is only one sample. 
+The sample mean gets compared to a specific value (decided by researcher or the greater population)
+
+Loading required packages (remember to install these packages first if they have not been installed yet)
+
+```{r packages}
+library(RcmdrMisc)  # also loads car (qqPlot)
+library(car)
+```
+
+Import relevant data sets 
+
+```{r}
+chap2data1 <-read.csv("chap2data1.csv")
+#Make sure the view the data to ensure that it was imported correctly. Take note of the difference between read.csv2 vs read.csv when it comes to importing data
+```
+
+There are no categorical data represented by numbers to set to factors, but remmeber to always consider this step 
+
+Perform the one sample t-test by chaning the values of the arguments 
+
+```{r}
+t.test(chap2data1$`Comb_mass`,alternative="two.sided",mu=120)
+```
+
+```{r}
+t.test(chap2data1$`Comb_mass`,alternative="greater",mu=90)
+```
+
+```{r}
+t.test(chap2data1$`Comb_mass`,alternative="less",mu=100)
+```
+
+What about the assumptions? 
+
+```{r assumptions-one-sample}
+
+qqPlot(chap2data1$`Comb_mass`,main="QQ plot",ylab="Comb mass",xlab="Quantiles")
+
+shapiro.test(chap2data1$`Comb_mass`)
+
+```
+
+#### Two independent Samples examples
+
+With two independent samples, two samples are compared to one another. 
+
+Import relevant data sets 
+
+```{r}
+chap2data2 <-read.csv("chap2data2.csv")
+```
+
+There are no categorical data represented by numbers to set to factors, but remmeber to always consider this step 
+
+```{r}
+#Calculate variances and perform F test
+with(chap2data2, tapply(Comb_mass, Hormone,  var, na.rm=TRUE))
+var.test(`Comb_mass`~Hormone,alternative="two.sided",data=chap2data2)
+```
+
+```{r}
+#Checking normality assumption (two or more groups simultaneously)
+shapiro.test(chap2data2[chap2data2[,"Hormone"]=="A","Comb_mass"])
+shapiro.test(chap2data2[chap2data2[,"Hormone"]=="B","Comb_mass"])
+```
+
+```{r}
+#t test
+t.test(x=chap2data2[chap2data2$Hormone=="A","Comb_mass"],y=chap2data2[chap2data2$Hormone=="B","Comb_mass"],alternative="two.sided",mu=0,var.equal=TRUE)
+t.test(Comb_mass~Hormone,data=chap2data2,var.equal=TRUE)  # pooled, because the F test above did not reject equal variances
+t.test(Comb_mass~Hormone,data=chap2data2)  # Welch (R's default) for comparison
+
+```
+
+#### Two dependent samples
+
+With two dependent samples, we consider the difference between the two samples. 
+
+Import relevant data sets 
+
+```{r}
+chap2data3 <-read.csv("chap2data3.csv")
+```
+
+There are no categorical data represented by numbers to set to factors, but remmeber to always consider this step 
+
+```{r}
+with(chap2data3,(t.test(Before,After,alternative='two.sided',conf.level=.95, paired=TRUE)))
+```
+
+Assumptions 
+
+```{r}
+
+#Creating a variable, Diff (which is the difference between before and after) in the chap2data3 data set
+chap2data3$Diff <- chap2data3$After - chap2data3$Before
+
+#Checking the normality of the differences
+shapiro.test(chap2data3$Diff)
+```
+
+#### Power Analysis
+
+Power is defined as the probability to reject the null hypothesis (if false) 
+
+First determine the pooled variance by using the sum of squares of each variable. 
+
+```{r}
+hA <- chap2data2$Comb_mass[chap2data2$Hormone=="A"]
+hB <- chap2data2$Comb_mass[chap2data2$Hormone=="B"]
+
+SSA <- sum(hA^2)-sum(hA)^2/length(hA)
+SSB <- sum(hB^2)-sum(hB)^2/length(hB)
+
+sp2 <- (SSA+SSB)/(length(hA)+length(hB)-2)
+
+#or 
+
+sp2 <- anova(lm(Comb_mass~Hormone,data=chap2data2))[2,3]
+
+```
+
+Use the value we determined for the pooled variance and the smallest detectable differences (delta) value to estimate power at different sample sizes. What do you observe? 
+
+```{r}
+
+delta <- 20
+
+pwrTable <- data.frame(sample_size=c(5,7,9,11,13,15),
+                       pwr=c(power.t.test(power=NULL,n=5,sd=sp2^.5,delta=delta)$power,
+                             power.t.test(power=NULL,n=7,sd=sp2^.5,delta=delta)$power,
+                             power.t.test(power=NULL,n=9,sd=sp2^.5,delta=delta)$power,
+                             power.t.test(power=NULL,n=11,sd=sp2^.5,delta=delta)$power,
+                             power.t.test(power=NULL,n=13,sd=sp2^.5,delta=delta)$power,
+                             power.t.test(power=NULL,n=15,sd=sp2^.5,delta=delta)$power))
+
+plot(pwrTable,main="When delta=20g")
+
+```
+
+
+---
+
+*In Class script, revised 2026 12 08 for Biometry 721/821 (original by C. Bester).*
