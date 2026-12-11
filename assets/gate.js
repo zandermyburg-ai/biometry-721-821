@@ -1,6 +1,6 @@
 /* Nanette Christie's Biometry 721/821: in-app password screen. Only a salted SHA-256 hash is stored here. */
 (function () {
-  var HASH = "915a274875d0fa6c515c62cf461be8bf5086942f361d848c711f6adac6bb65c8", SALT = "biometry-721-821:", KEY = "biometryUnlock";
+  var HASH = "90e1948ee0d58d4b8e51e1f278f6ca1ea228f2a1a8383494c38fd855536e00f6", SALT = "biometry-721-821:", KEY = "biometryUnlock";
   var root = document.documentElement;
   if (window.BIOMETRY_GATE && window.BIOMETRY_GATE.enabled === false) return;
   try { if (localStorage.getItem(KEY) === HASH) return; } catch (e) {}
