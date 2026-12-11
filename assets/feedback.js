@@ -1,6 +1,6 @@
 /* Zander's Feedback and requests bar (Biometry 721/821). No secrets here. */
 (function () {
-  var APP = "Biometry 721/821 course site", SLUG = "biometry-721-821", VERSION = "V1.0";
+  var APP = "Biometry 721/821 course site", SLUG = "biometry-721-821", VERSION = "V1.1";
   var REPO = "https://github.com/zandermyburg-ai/app-feedback/issues/new";
   var KEY = "biometryFeedbackLog", MAILKEY = "biometryFeedbackMail";
   var DEFAULT_MAIL = "zandermyburg@sun.ac.za";
